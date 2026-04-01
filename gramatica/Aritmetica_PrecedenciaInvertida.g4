@@ -10,7 +10,7 @@
 
 grammar Aritmetica_PrecedenciaInvertida;
 
-// Punto de entrada
+
 inicio: expresion EOF;
 
 // Nivel 1: Multiplicación y división (MENOR precedencia - se evalúan último)

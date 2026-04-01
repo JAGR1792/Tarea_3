@@ -12,7 +12,7 @@ grammar Aritmetica_AsocDer;
 // Punto de entrada
 inicio: expresion EOF;
 
-// Expresión: suma y resta con recursión a la DERECHA
+
 expresion
     : primaria SUMA expresion #SumaResta
     | primaria RESTA expresion #SumaResta

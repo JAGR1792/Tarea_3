@@ -197,6 +197,23 @@ class AnalizadorTarea3:
         print(f"\nEstructura detallada ({nombre_version}):")
         imprimir_recursivo(ctx, 0)
     
+    def generar_reporte_simple(self):
+        """Genera un reporte simple comparando los 4 árboles."""
+        print("\nÁRBOLES SINTÁCTICOS GENERADOS:")
+        print("-" * 80)
+        
+        print("\n1. Asociatividad por IZQUIERDA:")
+        print(f"   {self.arboles.get('AsocIzq', 'N/A')}\n")
+        
+        print("2. Asociatividad por DERECHA:")
+        print(f"   {self.arboles.get('AsocDer', 'N/A')}\n")
+        
+        print("3. Precedencia CORRECTA (matemática):")
+        print(f"   {self.arboles.get('PrecedenciaCorrecta', 'N/A')}\n")
+        
+        print("4. Precedencia INVERTIDA:")
+        print(f"   {self.arboles.get('PrecedenciaInvertida', 'N/A')}\n")
+    
     def generar_reporte(self):
         """Genera un reporte comparativo."""
         print("\n" + "="*80)
@@ -241,25 +258,40 @@ Cambios en asociatividad y precedencia producen árboles sintácticos diferentes
 
 
 def main():
-    analizador = AnalizadorTarea3()
-    
-    entrada = "3 + 4 * 5"
-    
     print("TAREA 3: ASOCIATIVIDAD Y PRECEDENCIA EN GRAMÁTICAS ARITMÉTICAS")
     print("=" * 80)
     
+    # Leer cadenas de entrada desde archivo
     try:
-        analizador.analizar_asoc_izq(entrada)
-        analizador.analizar_asoc_der(entrada)
-        analizador.analizar_precedencia_correcta(entrada)
-        analizador.analizar_precedencia_invertida(entrada)
-        
-        analizador.generar_reporte()
+        with open('entradas/entrada_tarea3.txt', 'r') as f:
+            entradas = [linea.strip() for linea in f if linea.strip()]
+    except FileNotFoundError:
+        print("Error: No se encontró entradas/entrada_tarea3.txt")
+        entradas = ["3 + 4 * 5"]  # Fallback
     
-    except Exception as e:
-        print(f"Error durante análisis: {e}")
-        import traceback
-        traceback.print_exc()
+    print(f"\nTotal de cadenas de prueba: {len(entradas)}\n")
+    
+    # Procesar cada entrada
+    for i, entrada in enumerate(entradas, 1):
+        print(f"\n{'='*80}")
+        print(f"PRUEBA {i}/{len(entradas)}: {entrada}")
+        print(f"{'='*80}")
+        
+        analizador = AnalizadorTarea3()
+        
+        try:
+            analizador.analizar_asoc_izq(entrada)
+            analizador.analizar_asoc_der(entrada)
+            analizador.analizar_precedencia_correcta(entrada)
+            analizador.analizar_precedencia_invertida(entrada)
+            analizador.generar_reporte_simple()
+        
+        except Exception as e:
+            print(f"⚠️  Error analizando '{entrada}': {e}")
+    
+    print("\n" + "="*80)
+    print("ANÁLISIS COMPLETO FINALIZADO")
+    print("="*80)
 
 
 if __name__ == "__main__":
