@@ -14,9 +14,11 @@ inicio: expresion EOF;
 
 
 expresion
-    : primaria SUMA expresion #SumaResta
-    | primaria RESTA expresion #SumaResta
-    | primaria #Base
+    : multiplicacion ((SUMA | RESTA) expresion)? #SumaResta
+    ;
+
+multiplicacion
+    : primaria ((MUL | DIV) multiplicacion)? #MulDiv
     ;
 
 // Primaria: números y paréntesis
