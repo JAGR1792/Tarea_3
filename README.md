@@ -97,11 +97,8 @@ source .venv/bin/activate
 ### 3. Instalar Dependencias
 
 ```bash
-# Instalar el runtime de ANTLR4 para Python
-pip install antlr4-python3-runtime
-
-# Opcional: actualizar pip
 pip install --upgrade pip
+pip install -r requirements.txt
 ```
 
 ---
@@ -718,7 +715,7 @@ Todas las gramáticas: ((2 + 3) * 4) = (5 * 4) = 20
 
 **Solución:**
 ```bash
-pip install antlr4-python3-runtime
+pip install -r requirements.txt
 ```
 
 ### Problema: `FileNotFoundError: [Errno 2] No such file or directory: 'entradas/entrada_tarea3.txt'`
