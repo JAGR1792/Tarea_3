@@ -19,8 +19,8 @@ class Aritmetica_AsocDerVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
-    # Visit a parse tree produced by Aritmetica_AsocDerParser#Base.
-    def visitBase(self, ctx:Aritmetica_AsocDerParser.BaseContext):
+    # Visit a parse tree produced by Aritmetica_AsocDerParser#MulDiv.
+    def visitMulDiv(self, ctx:Aritmetica_AsocDerParser.MulDivContext):
         return self.visitChildren(ctx)
 
 
