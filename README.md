@@ -1,8 +1,8 @@
 # Tarea 3: Asociatividad y Precedencia en Gramáticas Aritméticas
 
-## 📋 Descripción General
+## Descripción General
 
-Este proyecto implementa un **análisis exhaustivo** de cómo varían los resultados de expresiones aritméticas según la **asociatividad** y **precedencia** de la gramática utilizada.
+Esta Tarea implementa un análisis de cómo varían los resultados de expresiones aritméticas según la **asociatividad** y **precedencia** de la gramática utilizada.
 
 Se crearon **4 versiones independientes** de gramáticas aritméticas usando ANTLR4:
 1. **Asociatividad por Izquierda** - Operadores se evalúan de izquierda → derecha
@@ -12,7 +12,7 @@ Se crearon **4 versiones independientes** de gramáticas aritméticas usando ANT
 
 ---
 
-## 🗂️ Estructura del Proyecto
+##  Estructura del Proyecto
 
 ```
 Tareas (rama: Tarea_3)/
@@ -48,7 +48,7 @@ Tareas (rama: Tarea_3)/
 
 ---
 
-## 📦 Requisitos Previos
+## Requisitos Previos
 
 ### Versiones Requeridas
 - **Python**: 3.7 o superior
@@ -69,14 +69,16 @@ antlr4 -version
 
 ---
 
-## 🚀 Instalación y Configuración
+## Instalación y Configuración
 
 ### 1. Clonar el Repositorio
 
 ```bash
 git clone https://github.com/JAGR1792/Tareas.git
 cd Tareas
-git checkout Tarea_3
+git fetch --all
+git switch Tarea_3
+git pull --ff-only
 ```
 
 ### 2. Crear Entorno Virtual
@@ -143,12 +145,12 @@ WS: [ \t\n\r]+ -> skip;
 
 ### Compilar Gramáticas Manualmente
 
-Si modificas las gramáticas `.g4`, debes regenerar los parsers:
-
 ```bash
-cd gramatica
+# Ejecutar desde la raíz del repositorio (directorio Tareas)
+pwd
 
 # Compilar Asociatividad por Izquierda
+cd gramatica
 antlr4 -Dlanguage=Python3 -visitor -no-listener \
   -o ../analizadores/antlr_generado/AsocIzq \
   Aritmetica_AsocIzq.g4
@@ -194,69 +196,153 @@ NombreGramatica.interp          # Información de interpretación
 
 ---
 
-## ▶️ Ejecución
+## Ejecución
 
-### Opción 1: Ejecutar Análisis Completo
+### Flujo 1: Ejecución estándar (sin cambios de gramática)
 
 ```bash
-# Asegurar que el entorno esté activado
+source .venv/bin/activate
+python analizador_tarea3.py --max-imagenes 6 | tee reportes/salida_tarea3.txt
+```
+
+Este flujo:
+1. Lee `entradas/entrada_tarea3.txt`.
+2. Analiza cada cadena con las 4 gramáticas.
+3. Muestra árboles y comparativas en consola.
+4. Guarda evidencia de ejecución en `reportes/salida_tarea3.txt`.
+5. Genera e inserta automáticamente imágenes `grun` en `reportes/tarea_3_analisis.md` para un subconjunto de casos.
+
+Ejemplos adicionales:
+
+```bash
+# Usar archivo de entradas alterno
+python analizador_tarea3.py entradas/entrada_tarea3.txt --max-imagenes 4
+
+# Generar solo tabla (sin imágenes)
+python analizador_tarea3.py --sin-imagenes
+
+# Forzar más casos con imágenes (más lento)
+python analizador_tarea3.py --max-imagenes 10
+```
+
+### Flujo 2: Actualización de entradas y regeneración del análisis
+
+```bash
+# Editar entradas
+nano entradas/entrada_tarea3.txt
+
+# Volver a ejecutar análisis con las nuevas entradas
+source .venv/bin/activate
+python analizador_tarea3.py | tee reportes/salida_tarea3.txt
+```
+
+En este flujo no se recompila ANTLR, porque las gramáticas no cambiaron.
+
+### Flujo 3: Cambio en gramáticas (.g4) y regeneración completa
+
+```bash
 source .venv/bin/activate
 
-# Ejecutar análisis con todas las cadenas de prueba
-python analizador_tarea3.py
-```
-
-**Qué hace este comando:**
-1. Lee el archivo `entradas/entrada_tarea3.txt` (30 cadenas de prueba)
-2. Analiza **cada cadena** con los 4 parsers diferentes
-3. Genera el árbol sintáctico para cada gramática
-4. Muestra comparativa de resultados
-
-**Salida esperada:**
-```
-TAREA 3: ASOCIATIVIDAD Y PRECEDENCIA EN GRAMÁTICAS ARITMÉTICAS
-================================================================================
-
-Total de cadenas de prueba: 30
-
-================================================================================
-PRUEBA 1/30: 3 + 4 * 5
-================================================================================
-
-=== ANÁLISIS 1: Asociatividad por IZQUIERDA ===
-Entrada: 3 + 4 * 5
-Árbol: (inicio (expresion (multiplicacion (primaria 3)) + ...
-
-[... resultados para las 4 gramáticas ...]
-```
-
-### Opción 2: Visualizar Cadenas de Prueba
-
-```bash
-# Ver todas las cadenas de prueba definidas
-cat entradas/entrada_tarea3.txt
-```
-
-### Opción 3: Compilar Nuevas Gramáticas
-
-Si modificas las gramáticas `.g4`:
-
-```bash
+# Regenerar parsers Python desde la raíz del repositorio
 cd gramatica
+antlr4 -Dlanguage=Python3 -visitor -no-listener -o ../analizadores/antlr_generado/AsocIzq Aritmetica_AsocIzq.g4
+antlr4 -Dlanguage=Python3 -visitor -no-listener -o ../analizadores/antlr_generado/AsocDer Aritmetica_AsocDer.g4
+antlr4 -Dlanguage=Python3 -visitor -no-listener -o ../analizadores/antlr_generado/PrecedenciaCorrecta Aritmetica_PrecedenciaCorrecta.g4
+antlr4 -Dlanguage=Python3 -visitor -no-listener -o ../analizadores/antlr_generado/PrecedenciaInvertida Aritmetica_PrecedenciaInvertida.g4
+cd ..
 
-# Regenerar todos los parsers de una vez
-for g in Aritmetica_*.g4; do
-  name="${g%.g4}"
-  outdir="../analizadores/antlr_generado/${name#Aritmetica_}"
-  antlr4 -Dlanguage=Python3 -visitor -no-listener -o "$outdir" "$g"
+# Ejecutar nuevamente el análisis
+python analizador_tarea3.py | tee reportes/salida_tarea3.txt
+```
+
+### Flujo 4: Generación de árboles gráficos con grun (PS + PNG)
+
+```bash
+# Ejecutar desde la raíz del repositorio
+mkdir -p build/grun_java reportes/grun/ps reportes/grun/png
+cd build/grun_java
+
+# Copiar gramáticas al área de build (ordenado)
+cp ../../gramatica/Aritmetica_AsocIzq.g4 .
+cp ../../gramatica/Aritmetica_AsocDer.g4 .
+cp ../../gramatica/Aritmetica_PrecedenciaCorrecta.g4 .
+cp ../../gramatica/Aritmetica_PrecedenciaInvertida.g4 .
+
+# 1) Generar clases Java para TestRig (grun)
+antlr4 -visitor -no-listener Aritmetica_AsocIzq.g4 Aritmetica_AsocDer.g4 Aritmetica_PrecedenciaCorrecta.g4 Aritmetica_PrecedenciaInvertida.g4
+javac -cp "/usr/local/lib/antlr-4.13.2-complete.jar:." *.java
+
+# 3) Generar PS para una cadena de precedencia
+echo "3 + 4 * 5" | grun Aritmetica_AsocIzq inicio -ps ../../reportes/grun/ps/asoc_izq_3mas4por5.ps
+echo "3 + 4 * 5" | grun Aritmetica_AsocDer inicio -ps ../../reportes/grun/ps/asoc_der_3mas4por5.ps
+echo "3 + 4 * 5" | grun Aritmetica_PrecedenciaCorrecta inicio -ps ../../reportes/grun/ps/prec_ok_3mas4por5.ps
+echo "3 + 4 * 5" | grun Aritmetica_PrecedenciaInvertida inicio -ps ../../reportes/grun/ps/prec_inv_3mas4por5.ps
+
+# 4) Generar PS para una cadena de asociatividad
+echo "10 - 5 - 2" | grun Aritmetica_AsocIzq inicio -ps ../../reportes/grun/ps/asoc_izq_10menos5menos2.ps
+echo "10 - 5 - 2" | grun Aritmetica_AsocDer inicio -ps ../../reportes/grun/ps/asoc_der_10menos5menos2.ps
+
+# 5) Convertir PS a PNG recortado
+for f in ../../reportes/grun/ps/*.ps; do
+  name="$(basename "$f" .ps)"
+  gs -dSAFER -dBATCH -dNOPAUSE -dEPSCrop -sDEVICE=pngalpha -r220 \
+    -sOutputFile="../../reportes/grun/png/${name}.png" "$f"
 done
 
-cd ..
+cd ../..
+```
+
+Nota: este flujo manual es opcional. El script `analizador_tarea3.py` ya integra generación automática de imágenes `grun` cuando se usa `--max-imagenes`.
+
+### Flujo 4.1: Comandos estilo profesor (ANTLR + grun -tree)
+
+Equivalente al patrón:
+
+```bash
+antlr4 -no-listener Data.g4
+javac Data*.java
+grun Data file -tree t.data
+```
+
+Adaptado a este repositorio:
+
+```bash
+cd build/grun_java
+
+# Generar Java para una gramática concreta
+antlr4 -no-listener Aritmetica_PrecedenciaCorrecta.g4
+
+# Compilar Java generado
+javac -cp "/usr/local/lib/antlr-4.13.2-complete.jar:." Aritmetica_PrecedenciaCorrecta*.java
+
+# Ver árbol en consola (-tree) estilo profesor (una cadena)
+echo "3 + 4 * 5" | grun Aritmetica_PrecedenciaCorrecta inicio -tree
+
+# Alternativa usando archivo de una sola línea
+head -n 1 ../../entradas/entrada_tarea3_rapida.txt | grun Aritmetica_PrecedenciaCorrecta inicio -tree
+
+cd ../..
+```
+
+Para evitar demoras altas en renderizado de imágenes, se recomienda usar `entradas/entrada_tarea3_rapida.txt` durante pruebas de `grun`.
+
+### Flujo 5: Verificación rápida de artefactos generados
+
+```bash
+# Ver reporte de consola
+wc -l reportes/salida_tarea3.txt
+
+# Ver imágenes generadas por grun
+ls -1 reportes/grun/ps
+ls -1 reportes/grun/png
+
+# Ver estado de cambios en git
+git status --short
 ```
 
 ---
 
-## 🔍 Cómo Funciona Todo
+##  Cómo Funciona Todo
 
 ### Flujo General del Programa
 
@@ -380,7 +466,7 @@ Prec. Invertida:   (10 - 5) - 2 = 3  (no afecta en este caso)
 
 ---
 
-## 📊 Cadenas de Prueba (30 total)
+##  Cadenas de Prueba (30 total)
 
 ```
 3 + 4 * 5              # Precedencia básica
@@ -400,7 +486,7 @@ Cada cadena se analiza con las 4 gramáticas para una comparación exhaustiva.
 
 ---
 
-## 🎯 Conceptos Clave Explicados
+##  Conceptos Clave Explicados
 
 ### Asociatividad
 
@@ -419,7 +505,7 @@ Resultado:       3
 
 En ANTLR4: recursión a la izquierda
 ```antlr
-expresion : expresion RESTA expresion;  // ❌ Peligro: recursión infinita en Python
+expresion : expresion RESTA expresion;  //  Peligro: recursión infinita en Python
 // Mejor:
 expresion : termino (RESTA termino)*;   // ✓ Simula left-assoc
 ```
@@ -505,7 +591,7 @@ Matemáticamente INCORRECTO ✗
 
 ---
 
-## 📁 Estructura de Archivos
+##  Estructura de Archivos
 
 ### Gramáticas
 
@@ -547,7 +633,7 @@ class AnalizadorTarea3:
 
 ---
 
-## 📈 Resultados Esperados
+##  Resultados Esperados
 
 ### Tabla Comparativa Entrada `3 + 4 * 5`
 
@@ -589,7 +675,7 @@ Entrada: 3 + 4 * 5
 
 ---
 
-## 🧪 Casos de Prueba Específicos
+##  Casos de Prueba Específicos
 
 ### Caso 1: `10 - 5 - 2` (Prueba de Asociatividad)
 
@@ -626,7 +712,7 @@ Todas las gramáticas: ((2 + 3) * 4) = (5 * 4) = 20
 
 ---
 
-## 🐛 Solución de Problemas
+##  Solución de Problemas
 
 ### Problema: `ModuleNotFoundError: No module named 'antlr4'`
 
@@ -661,11 +747,11 @@ brew install antlr         # macOS
 
 ---
 
-## 📚 Archivos de Referencia
+##  Archivos de Referencia
 
 ### Entrada: `entradas/entrada_tarea3.txt`
 
-30 cadenas de prueba cuidadosamente seleccionadas:
+30 cadenas de prueba:
 
 ```
 1.  3 + 4 * 5              # Precedencia básica
@@ -692,15 +778,22 @@ Análisis completo con:
 
 ---
 
-## 🔗 Referencia Rápida
+##  Referencia Rápida
 
 ### Compilar gramáticas
 
 ```bash
-cd gramatica
 antlr4 -Dlanguage=Python3 -visitor -no-listener \
-  -o ../analizadores/antlr_generado/AsocIzq Aritmetica_AsocIzq.g4
-cd ..
+  -o analizadores/antlr_generado/AsocIzq gramatica/Aritmetica_AsocIzq.g4
+
+antlr4 -Dlanguage=Python3 -visitor -no-listener \
+  -o analizadores/antlr_generado/AsocDer gramatica/Aritmetica_AsocDer.g4
+
+antlr4 -Dlanguage=Python3 -visitor -no-listener \
+  -o analizadores/antlr_generado/PrecedenciaCorrecta gramatica/Aritmetica_PrecedenciaCorrecta.g4
+
+antlr4 -Dlanguage=Python3 -visitor -no-listener \
+  -o analizadores/antlr_generado/PrecedenciaInvertida gramatica/Aritmetica_PrecedenciaInvertida.g4
 ```
 
 ### Ejecutar análisis
@@ -725,19 +818,7 @@ cat reportes/tarea_3_analisis.md | less
 
 ---
 
-## ✅ Checklist de Ejecución
-
-- [ ] Python 3.7+ instalado
-- [ ] ANTLR4 instalado
-- [ ] Entorno virtual activado
-- [ ] Dependencias instaladas (`pip install antlr4-python3-runtime`)
-- [ ] Ejecutar: `python analizador_tarea3.py`
-- [ ] Revisar salida en consola
-- [ ] Leer reporte: `reportes/tarea_3_analisis.md`
-
----
-
-## 🎓 Conceptos Teóricos
+##  Conceptos Teóricos
 
 ### Árbol de Análisis Sintáctico (Parse Tree)
 
@@ -777,7 +858,7 @@ termino → factor MUL factor
 
 ---
 
-## 📖 Para Aprender Más
+## Para Aprender Más
 
 - **ANTLR4 Official:** https://www.antlr.org/
 - **The Definitive ANTLR4 Reference:** Parr et al.
@@ -785,7 +866,7 @@ termino → factor MUL factor
 
 ---
 
-## 👨‍💻 Autor
+## Autor
 
 **Jorge** (JAGR1792) - 2026-03-31
 
@@ -794,5 +875,4 @@ Estado: ✓ Completo
 
 ---
 
-**¡Listo para aprender sobre gramáticas, parsers, asociatividad y precedencia!** 🚀
 
