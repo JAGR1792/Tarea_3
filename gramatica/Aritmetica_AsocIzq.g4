@@ -14,14 +14,12 @@ inicio: expresion EOF;
 
 // Expresión: suma y resta (nivel más bajo de precedencia)
 expresion
-    : multiplicacion (SUMA multiplicacion)* #SumaResta
-    | multiplicacion (RESTA multiplicacion)* #SumaResta
+    : multiplicacion ((SUMA | RESTA) multiplicacion)* #SumaResta
     ;
 
 // Multiplicación y división (nivel intermedio de precedencia)
 multiplicacion
-    : primaria (MUL primaria)* #MulDiv
-    | primaria (DIV primaria)* #MulDiv
+    : primaria ((MUL | DIV) primaria)* #MulDiv
     ;
 
 // Primaria: números y paréntesis (nivel más alto de precedencia)
