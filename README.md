@@ -37,6 +37,12 @@ Que hace este comando:
 - Guarda salida en `reportes/salida_tarea3.txt`.
 - Genera imagenes de arboles en `reportes/grun/` (subset segun `--max-imagenes`).
 
+o si prefiere ejecutar sin copiar la ejecución
+```bash
+source .venv/bin/activate
+python3 analizador_tarea3.py --max-imagenes 6 
+```
+
 ## 3) Comandos utiles de ejecucion
 
 ```bash
