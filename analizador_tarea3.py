@@ -13,13 +13,16 @@ from antlr4.error.ErrorListener import ErrorListener
 from antlr4.tree.Trees import Trees
 
 
+PROJECT_ROOT = Path(__file__).resolve().parent
+
+
 for rel in (
     "analizadores/antlr_generado/AsocIzq",
     "analizadores/antlr_generado/AsocDer",
     "analizadores/antlr_generado/PrecedenciaCorrecta",
     "analizadores/antlr_generado/PrecedenciaInvertida",
 ):
-    sys.path.insert(0, str(Path(rel)))
+    sys.path.insert(0, str(PROJECT_ROOT / rel))
 
 
 from Aritmetica_AsocIzqLexer import Aritmetica_AsocIzqLexer
@@ -232,7 +235,10 @@ def _find_antlr_jar() -> Optional[Path]:
     candidates = [
         Path("/usr/local/lib/antlr-4.13.2-complete.jar"),
         Path("/usr/local/lib/antlr-4.13.1-complete.jar"),
+        Path("/usr/local/lib/antlr-4.13.0-complete.jar"),
         Path("/usr/share/java/antlr4-complete.jar"),
+        Path("/usr/share/antlr4/antlr4-complete.jar"),
+        Path("/usr/share/java/antlr-complete.jar"),
     ]
     for c in candidates:
         if c.exists():
@@ -275,14 +281,35 @@ def generate_grun_images(
         return images, "Generacion de imagenes desactivada (--max-imagenes 0)."
 
     antlr4_bin = shutil.which("antlr4")
+    java_bin = shutil.which("java")
     javac_bin = shutil.which("javac")
     gs_bin = shutil.which("gs")
     jar = _find_antlr_jar()
 
-    if not all([antlr4_bin, javac_bin, gs_bin, jar]):
-        return images, "No se generaron imagenes: faltan antlr4, javac, gs o antlr-complete.jar."
+    missing: List[str] = []
+    if not javac_bin:
+        missing.append("javac")
+    if not gs_bin:
+        missing.append("gs")
+    if not java_bin:
+        missing.append("java")
+    if not jar:
+        missing.append("antlr-complete.jar")
 
-    project_root = Path.cwd()
+    # Acepta dos formas de invocar ANTLR: comando `antlr4` o `java + jar`.
+    antlr_cmd: Optional[List[str]] = None
+    if antlr4_bin:
+        antlr_cmd = [antlr4_bin]
+    elif java_bin and jar:
+        antlr_cmd = [java_bin, "-Xmx500M", "-cp", str(jar), "org.antlr.v4.Tool"]
+
+    if antlr_cmd is None:
+        missing.append("antlr4 (o java + antlr-complete.jar)")
+
+    if missing:
+        return images, "No se generaron imagenes: faltan " + ", ".join(missing) + "."
+
+    project_root = PROJECT_ROOT
     grammar_dir = project_root / "gramatica"
     build_dir = project_root / "build" / "grun_java"
     ps_dir = (project_root / report_dir / "grun" / "ps").resolve()
@@ -309,7 +336,7 @@ def generate_grun_images(
 
     cp = f"{jar}:."
 
-    step1 = _run([antlr4_bin, "-visitor", "-no-listener", *g4_files], cwd=build_dir)
+    step1 = _run([*antlr_cmd, "-visitor", "-no-listener", *g4_files], cwd=build_dir)
     if step1.returncode != 0:
         return images, "No se generaron imagenes: fallo compilacion ANTLR Java."
 
@@ -455,7 +482,11 @@ def parse_args() -> argparse.Namespace:
 def main():
     args = parse_args()
     entradas_path = Path(args.input)
+    if not entradas_path.is_absolute():
+        entradas_path = PROJECT_ROOT / entradas_path
     reporte_path = Path("reportes/tarea_3_analisis.md")
+    if not reporte_path.is_absolute():
+        reporte_path = PROJECT_ROOT / reporte_path
 
     if not entradas_path.exists():
         raise FileNotFoundError(f"No se encontro archivo de entradas: {entradas_path}")

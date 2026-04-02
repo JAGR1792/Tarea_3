@@ -2,6 +2,30 @@
 
 README directo para correr el proyecto sin vueltas.
 
+## 0) Dependencias del sistema (obligatorias para imagenes)
+
+Instala herramientas del sistema antes del entorno Python:
+
+```bash
+# Debian/Ubuntu
+sudo apt update
+sudo apt install -y default-jdk antlr4 ghostscript
+```
+
+Chequeo rapido:
+
+```bash
+java -version
+javac -version
+antlr4 -version
+gs --version
+```
+
+Si `antlr4` existe pero no encuentra el jar completo, agrega uno de estos archivos:
+- `/usr/local/lib/antlr-4.13.2-complete.jar`
+- `/usr/share/java/antlr4-complete.jar`
+- `/usr/share/antlr4/antlr4-complete.jar`
+
 ## 1) Instalacion
 
 ```bash
@@ -136,6 +160,19 @@ pip install -r requirements.txt
 ```bash
 # Debian/Ubuntu
 sudo apt install antlr4
+```
+
+`No se generaron imagenes: faltan ...`
+
+```bash
+# Instalar dependencias de imagenes
+sudo apt install -y default-jdk antlr4 ghostscript
+
+# Verificar que existen
+command -v java
+command -v javac
+command -v antlr4
+command -v gs
 ```
 
 `FileNotFoundError` con entradas:
