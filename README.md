@@ -29,10 +29,8 @@ Si `antlr4` existe pero no encuentra el jar completo, agrega uno de estos archiv
 ## 1) Instalacion
 
 ```bash
-git clone https://github.com/JAGR1792/Tareas.git
-cd Tareas
-git fetch --all
-git switch Tarea_3
+git clone https://github.com/JAGR1792/Tarea_3.git
+cd Tarea_3
 git pull --ff-only
 ```
 
@@ -132,7 +130,7 @@ cd ../..
 ## 6) Estructura minima del repo
 
 ```text
-Tareas/
+Tarea_3/
 ├── analizador_tarea3.py
 ├── gramatica/
 │   ├── Aritmetica_AsocIzq.g4
